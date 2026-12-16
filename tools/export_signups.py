@@ -24,6 +24,10 @@ def clean(x):
 
 def fields(body):
     out = {}
+    start = body.find("background:#f8fafc")
+    if start > -1:
+        end = body.find("</div>", start)
+        body = body[start:end if end > -1 else None]
     # FlowForm HTML: <p ...><span ...>Label</span><span ...>Value</span></p>
     for k, v in re.findall(r"<span[^>]*>(.*?)</span>\s*<span[^>]*>(.*?)</span>", body, re.S | re.I):
         k, v = clean(k), clean(v)
@@ -42,7 +46,7 @@ def main():
         if not p.is_file() or p.suffix.lower() == ".csv": continue
         subj, body = body_of(p)
         f = fields(body)
-        kind = f.get("signup_type", "").upper()
+        kind = f.get("signup type", f.get("signup_type", "")).upper()
         if kind not in rows or "TEST" in kind or "PROBE" in kind: continue
         rows[kind].append({k: v for k, v in f.items() if not k.startswith("_")})
     for kind, name in (("DINER", "diners.csv"), ("RESTAURANT", "restaurants.csv")):
