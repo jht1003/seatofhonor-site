@@ -89,7 +89,7 @@
         .catch(function () {
           button.disabled = false; button.textContent = label;
           status.className = "form-status bad";
-          status.textContent = "Something went wrong, and we didn't get your details. Please try again, or email hello@seatofhonor.com.";
+          status.innerHTML = "Something went wrong, and we didn't get your details. Please try again, or email <a href=\"mailto:hello@seatofhonor.com\">hello@seatofhonor.com</a>.";
         });
     });
   }
