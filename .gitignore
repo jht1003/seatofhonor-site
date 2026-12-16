@@ -1,0 +1,7 @@
+screenshots-review/
+CNAME.pending
+.DS_Store
+node_modules/
+*.log
+exports/
+.env
