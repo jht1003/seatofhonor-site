@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   // Form delivery endpoint. Submissions are emailed to the Seat of Honor mailbox.
-  var ENDPOINT = "https://formsubmit.co/ajax/ed25a36342b7a3408c08bcd563572da9";
+  var ENDPOINT = "https://flowform.to/hello@seatofhonor.com";
   var MIN_FILL_MS = 2500; // a human takes longer than this; simple bot check
   var loadedAt = Date.now();
 
@@ -72,9 +72,7 @@
         else payload[el.name] = el.value.trim().slice(0, 800);
       });
       payload._subject = "Seat of Honor waitlist: new " + kind + " sign-up";
-      payload._template = "table";
-      payload._captcha = "false";
-      payload._honey = "";
+      payload._gotcha = "";
       payload.signup_type = kind === "diner" ? "DINER" : "RESTAURANT";
       payload.submitted_at = new Date().toISOString();
       payload.source_page = location.hostname;
