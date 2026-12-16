@@ -42,6 +42,55 @@
     setError(el, ""); return true;
   }
 
+  // Attribution: remember the UTM tags and external referrer from the first page of this
+  // browser session (sessionStorage), so a sign-up still records them after the visitor
+  // moves between pages (e.g., the privacy policy) or the query string is dropped.
+  var ATTR_KEY = "soh_attribution";
+  var UTM_FIELDS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
+  var ATTR_FIELDS = UTM_FIELDS.concat(["referrer"]);
+  function clipAttr(v) { return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 300); }
+  function loadAttr() {
+    try { var o = JSON.parse(sessionStorage.getItem(ATTR_KEY) || "null"); return (o && typeof o === "object") ? o : null; } catch (e) { return null; }
+  }
+  function saveAttr(o) { try { sessionStorage.setItem(ATTR_KEY, JSON.stringify(o)); } catch (e) { /* storage blocked: fall back to this page only */ } }
+  function externalReferrer() {
+    var ref = document.referrer || "";
+    if (!ref) return "";
+    try { if (new URL(ref).hostname === location.hostname) return ""; } catch (e) { return ""; }
+    return clipAttr(ref);
+  }
+  function captureAttribution() {
+    var stored = loadAttr();
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { params = { get: function () { return null; } }; }
+    var fromUrl = {}, hasUtm = false;
+    UTM_FIELDS.forEach(function (k) { var v = clipAttr(params.get(k)); fromUrl[k] = v; if (v) hasUtm = true; });
+    var ref = externalReferrer();
+    var attr;
+    if (hasUtm) {
+      // A tagged link starts a new attribution for this session.
+      attr = fromUrl;
+      attr.referrer = ref || (stored && stored.referrer) || "";
+    } else if (stored) {
+      attr = stored;
+      if (!attr.referrer && ref) attr.referrer = ref;
+    } else {
+      attr = fromUrl;
+      attr.referrer = ref;
+    }
+    ATTR_FIELDS.forEach(function (k) { attr[k] = clipAttr(attr[k]); });
+    saveAttr(attr);
+    return attr;
+  }
+  function fillAttribution(form, attr) {
+    ATTR_FIELDS.forEach(function (k) {
+      var el = form.querySelector('input[type=hidden][name="' + k + '"]');
+      if (el) el.value = attr[k] || "";
+    });
+  }
+  var attribution = captureAttribution();
+  document.querySelectorAll("form.soh-form").forEach(function (form) { fillAttribution(form, attribution); });
+
   function wire(form) {
     var fields = Array.prototype.slice.call(form.querySelectorAll("input, select, textarea")).filter(function (el) { return el.name !== "_honey"; });
     fields.forEach(function (el) {
@@ -60,6 +109,7 @@
       fields.forEach(function (el) { if (!validateField(el) && !firstBad) firstBad = el; });
       if (firstBad) { firstBad.focus(); return; }
 
+      attribution = captureAttribution(); fillAttribution(form, attribution);
       var data = new FormData(form);
       // Spam protection: hidden honeypot must be empty, and the form must not be filled instantly.
       if ((data.get("_honey") || "") !== "" || Date.now() - loadedAt < MIN_FILL_MS) {
