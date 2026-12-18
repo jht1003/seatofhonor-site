@@ -1,0 +1,22 @@
+# Seat of Honor
+
+> Seat of Honor is a restaurant reservation app from Seat of Honor LLC, launching in 2027 in Charleston and Mount Pleasant, South Carolina. It rewards diners who keep their reservations and arrive on time, and it helps restaurants reduce no-shows and late cancellations. Tagline: "Reservations that reward reliability." It is pre-launch: it is not yet available in the App Store or Google Play, and it is not taking live commercial bookings in 2026.
+
+Key facts:
+- Company: Seat of Honor LLC, a South Carolina company based in the Charleston area.
+- Status: pre-launch waitlist open at https://seatofhonor.com/. Launching in 2027.
+- Planned platforms: iOS, Android, iPadOS, and Web (major browsers: Safari, Chrome, Firefox, Microsoft Edge).
+- Launch market: Charleston and Mount Pleasant, South Carolina.
+- For restaurants: the first 10 Charleston-area restaurants to join are Founding Partners, with limited Founding Partner pricing.
+- Approach: two-way trust. Diners are recognized for reliability and punctuality; restaurants are accountable for on-time seating and honored bookings.
+- Patent pending.
+- Contact: hello@seatofhonor.com, (843) 732-2359.
+
+## Pages
+
+- [Seat of Honor home and waitlist](https://seatofhonor.com/): what Seat of Honor is, diner and restaurant waitlist forms, and frequently asked questions.
+- [Privacy policy](https://seatofhonor.com/privacy.html): what the waitlist collects and how it is used. Seat of Honor never sells your data.
+
+## Profiles
+
+- [Seat of Honor on X](https://x.com/seatofhonor)
