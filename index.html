@@ -28,6 +28,7 @@
 <link rel="preload" href="assets/fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/app-preview.css">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="be31a005-fb3d-4276-84e3-4036ce908606"></script>
 <script type="application/ld+json">
 {
@@ -219,6 +220,7 @@
         <a class="btn btn-outline" href="#restaurants">I'm a restaurant</a>
       </div>
       <p class="hero-note">Free to join the waitlist. Launch updates only, never spam.</p>
+      <a class="hero-preview-link" href="#preview">Preview the app ↓</a>
     </div>
     <div class="hero-art" aria-hidden="true">
       <picture>
@@ -264,6 +266,146 @@
       <p>The first 10 restaurants to join us will be our Founding Partners, with limited Founding Partner pricing and an early place at the table as we launch.</p>
     </div>
     <a class="btn btn-gold" href="#restaurants">Apply as a restaurant</a>
+  </div>
+</section>
+
+<section id="preview" class="section preview-section" aria-labelledby="preview-title">
+  <div class="wrap">
+    <p class="eyebrow eyebrow-dark">Preview the app</p>
+    <h2 id="preview-title" class="section-title">Try the experience.</h2>
+    <p class="section-lead">Tap through a short look at how Seat of Honor™ will feel, from finding a table to being recognized for keeping your reservation.</p>
+
+    <div class="preview-layout">
+      <div class="preview-side">
+        <div class="pv-steps" role="tablist" aria-label="Preview steps">
+          <button class="pv-step" role="tab" id="pv-tab-1" aria-controls="pv-panel-1" aria-selected="true" type="button"><span class="pv-step-num" aria-hidden="true">1</span><span class="pv-step-text"><strong>Explore the map</strong><span>See open tables around Charleston and Mount Pleasant, and tap a pin.</span></span></button>
+          <button class="pv-step" role="tab" id="pv-tab-2" aria-controls="pv-panel-2" aria-selected="false" tabindex="-1" type="button"><span class="pv-step-num" aria-hidden="true">2</span><span class="pv-step-text"><strong>Pick a time</strong><span>Choose an evening and a time, with one-tap directions to the door.</span></span></button>
+          <button class="pv-step" role="tab" id="pv-tab-3" aria-controls="pv-panel-3" aria-selected="false" tabindex="-1" type="button"><span class="pv-step-num" aria-hidden="true">3</span><span class="pv-step-text"><strong>Confirmed and recognized</strong><span>Keep your reservation and arrive on time. Reliability is recognized.</span></span></button>
+          <button class="pv-step" role="tab" id="pv-tab-4" aria-controls="pv-panel-4" aria-selected="false" tabindex="-1" type="button"><span class="pv-step-num" aria-hidden="true">4</span><span class="pv-step-text"><strong>Join early access</strong><span>Get on the waitlist for early Charleston beta access.</span></span></button>
+        </div>
+        <div class="pv-controls">
+          <button class="btn btn-ghost" type="button" data-pv-prev>Previous</button>
+          <button class="btn btn-navy" type="button" data-pv-next>Next</button>
+          <span class="pv-count" aria-hidden="true">Step 1 of 4</span>
+        </div>
+        <p class="pv-demo-note">Interactive preview · Demo restaurants · Launching 2027 in Charleston &amp; Mount Pleasant</p>
+      </div>
+
+      <div class="preview-phone-col">
+        <div class="iphone" role="region" aria-label="Seat of Honor app preview on iPhone, demo data">
+          <div class="iphone-screen">
+            <div class="iphone-island" aria-hidden="true"></div>
+            <div class="pv-status" aria-hidden="true"><span>7:15</span><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:10px"></i><span class="batt"></span></span></div>
+
+            <!-- Screen 1 -->
+            <div class="pv-panel" id="pv-panel-1" role="tabpanel" aria-labelledby="pv-tab-1">
+              <div class="pv-appbar"><img src="assets/img/logo-short-dark.png" alt="Seat of Honor"><span class="loc">Charleston, SC</span></div>
+              <h3 class="pv-h">Explore</h3>
+              <p class="pv-sub">Tables open tonight near you</p>
+              <div class="pv-map">
+                <svg viewBox="0 0 300 250" aria-hidden="true" focusable="false">
+                  <rect width="300" height="250" fill="#DCE7EC"/>
+                  <path d="M0 0h120c-6 40-18 70-30 96-10 22-8 48-22 74-8 14-20 24-34 30H0z" fill="#F1EBDA"/>
+                  <path d="M150 0h150v250H214c-8-30-4-62 6-92 10-30 4-60-14-86-18-24-40-44-56-72z" fill="#F1EBDA"/>
+                  <path d="M96 120c10 30 18 70 22 130h-30c-4-44-6-92 8-130z" fill="#DCE7EC"/>
+                  <path d="M120 0c2 30 14 60 26 86" stroke="#C9D8DF" stroke-width="10" fill="none"/>
+                  <g stroke="#E2D8BE" stroke-width="2" fill="none" opacity=".9">
+                    <path d="M10 40h80M6 70h78M4 100h70M8 150h60M20 200h40"/>
+                    <path d="M40 10v220M70 8v200"/>
+                    <path d="M220 30h80M206 70h94M214 120h86M206 170h94M216 215h84"/>
+                    <path d="M250 10v240M280 10v240"/>
+                  </g>
+                  <path d="M62 20c-4 60-6 130 0 210" stroke="#D8CBA8" stroke-width="3.5" fill="none"/>
+                  <path d="M150 150c20-6 40-4 56 6" stroke="#B9C9D2" stroke-width="3" fill="none" stroke-dasharray="4 3"/>
+                </svg>
+                <span class="pv-map-label" style="left:10px;top:10px">Charleston</span>
+                <span class="pv-map-label" style="right:10px;top:10px">Mt. Pleasant</span>
+                <span class="pv-map-label" style="left:36%;top:84%;letter-spacing:.06em">Harbor</span>
+                <button class="pv-pin" type="button" data-rest="0" aria-pressed="true" aria-label="The Palmetto Room, South of Broad, 6 tables open" style="left:20%;top:78%">6</button>
+                <button class="pv-pin" type="button" data-rest="1" aria-pressed="false" aria-label="Battery Oyster Co., King Street, 4 tables open" style="left:22%;top:44%">4</button>
+                <button class="pv-pin" type="button" data-rest="2" aria-pressed="false" aria-label="Shem Creek Table, Mount Pleasant, 7 tables open" style="left:80%;top:40%">7</button>
+                <span class="pv-legend">Number = tables open tonight</span>
+              </div>
+              <div class="pv-card" aria-live="polite">
+                <p class="k" data-f="cuisine"></p>
+                <h4 data-f="name"></h4>
+                <p class="meta"><span data-f="area"></span> · <span data-f="tables"></span></p>
+                <button class="pv-btn" type="button" data-pv-go="1">See times →</button>
+              </div>
+            </div>
+
+            <!-- Screen 2 -->
+            <div class="pv-panel" id="pv-panel-2" role="tabpanel" aria-labelledby="pv-tab-2" hidden>
+              <div class="pv-appbar"><button class="pv-back" type="button" data-pv-go="0">‹ Map</button><img src="assets/img/logo-short-dark.png" alt="Seat of Honor"></div>
+              <div class="pv-hero-img" aria-hidden="true"><span data-f="area"></span></div>
+              <h3 class="pv-h" data-f="name"></h3>
+              <p class="pv-sub"><span data-f="cuisine"></span> · <span data-f="area"></span></p>
+              <div class="pv-party"><span>Party of <b>2</b></span><span data-f="tables"></span></div>
+              <p class="pv-lbl" id="pv-day-lbl">Choose an evening</p>
+              <div class="pv-chips" role="group" aria-labelledby="pv-day-lbl">
+                <button class="pv-chip pv-day" type="button" data-day="Fri, Mar 12" aria-pressed="true">Fri<small>Mar 12</small></button>
+                <button class="pv-chip pv-day" type="button" data-day="Sat, Mar 13" aria-pressed="false">Sat<small>Mar 13</small></button>
+                <button class="pv-chip pv-day" type="button" data-day="Sun, Mar 14" aria-pressed="false">Sun<small>Mar 14</small></button>
+              </div>
+              <p class="pv-lbl" id="pv-time-lbl">Available times</p>
+              <div class="pv-chips" role="group" aria-labelledby="pv-time-lbl">
+                <button class="pv-slot" type="button" data-time="6:30 PM">6:30 PM</button>
+                <button class="pv-slot" type="button" data-time="7:15 PM">7:15 PM</button>
+                <button class="pv-slot" type="button" data-time="8:00 PM">8:00 PM</button>
+              </div>
+              <p class="pv-lbl">Directions</p>
+              <div class="pv-dirs">
+                <button class="pv-dir" type="button">Apple Maps</button>
+                <button class="pv-dir" type="button">Google Maps</button>
+                <button class="pv-dir" type="button">Waze</button>
+              </div>
+              <p class="pv-dir-note" aria-live="polite">One-tap routing in the app.</p>
+            </div>
+
+            <!-- Screen 3 -->
+            <div class="pv-panel" id="pv-panel-3" role="tabpanel" aria-labelledby="pv-tab-3" hidden>
+              <div class="pv-appbar"><button class="pv-back" type="button" data-pv-go="1">‹ Times</button><img src="assets/img/logo-short-dark.png" alt="Seat of Honor"></div>
+              <div class="pv-confirm-top">
+                <div class="pv-check" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E3C77F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+                <h3 class="pv-h">You're confirmed.</h3>
+                <p class="pv-sub">We look forward to welcoming you.</p>
+              </div>
+              <div class="pv-res">
+                <h4 data-f="name"></h4>
+                <p data-f="area"></p>
+                <dl>
+                  <div><dt>Date</dt><dd data-f="day"></dd></div>
+                  <div><dt>Time</dt><dd data-f="time"></dd></div>
+                  <div><dt>Party</dt><dd>2 guests</dd></div>
+                  <div><dt>Status</dt><dd>Reserved</dd></div>
+                </dl>
+              </div>
+              <div class="pv-badge">
+                <img src="assets/img/seal-flat.png" alt="">
+                <div><strong>Honored guest</strong><p>Diners who keep their reservations and arrive on time build standing over time, and are recognized with priority access.</p></div>
+              </div>
+              <div class="pv-spacer"></div>
+              <button class="pv-btn pv-btn-gold" type="button" data-pv-go="3">See early access →</button>
+            </div>
+
+            <!-- Screen 4 -->
+            <div class="pv-panel" id="pv-panel-4" role="tabpanel" aria-labelledby="pv-tab-4" hidden>
+              <div class="pv-close">
+                <img src="assets/img/seal-flat.png" alt="">
+                <h3>Be among the first at the table.</h3>
+                <p>Join the waitlist for early Charleston beta access. We'll let you know as Seat of Honor™ gets ready to launch in 2027.</p>
+                <a class="pv-btn pv-btn-gold" href="#diners" data-pv-join>Join the diner waitlist</a>
+                <div><a class="pv-link" href="#restaurants">Own a restaurant? Ask about Founding Partner spots</a></div>
+                <button class="pv-replay" type="button" data-pv-go="0" data-pv-reset>Replay preview</button>
+              </div>
+            </div>
+
+            <div class="pv-home" aria-hidden="true"></div>
+            <p class="pv-sr pv-live" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -507,5 +649,6 @@
   </div>
 </footer>
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/app-preview.js" defer></script>
 </body>
 </html>
