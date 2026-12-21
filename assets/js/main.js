@@ -8,6 +8,50 @@
   var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tzBRMDrxR-tTxKGORezRBQ_FlbAucF9";
   var ENDPOINT = SUPABASE_URL + "/rest/v1/rpc/submit_site_waitlist";
   var MIN_FILL_MS = 2500; // a human takes longer than this; simple bot check
+
+  // Giveaway entry window: Tue, Jan 5, 2027, 9:00 AM ET (inclusive) to the end of
+  // Mon, Jan 18, 2027, 11:59 PM ET (exclusive of Tue, Jan 19, 2027, 12:00 AM ET).
+  // January is Eastern Standard Time (UTC-5). The server enforces the same window.
+  var GIVEAWAY_OPEN_MS = Date.parse("2027-01-05T09:00:00-05:00");
+  var GIVEAWAY_CLOSE_MS = Date.parse("2027-01-19T00:00:00-05:00");
+
+  // Census 2020 Tri-County (Charleston, Berkeley, Dorchester) ZIP allowlist, 61 ZIPs,
+  // including border and PO Box ZIPs. The server checks the same list.
+  var TRI_COUNTY_ZIPS = ["29018", "29059", "29401", "29402", "29403", "29404", "29405", "29406", "29407", "29409", "29410", "29412", "29413", "29414", "29415", "29416", "29417", "29418", "29419", "29420", "29422", "29423", "29424", "29425", "29426", "29429", "29431", "29432", "29434", "29436", "29437", "29438", "29439", "29445", "29448", "29449", "29450", "29451", "29453", "29455", "29456", "29457", "29458", "29461", "29464", "29465", "29466", "29468", "29469", "29470", "29471", "29472", "29477", "29479", "29482", "29483", "29484", "29485", "29486", "29487", "29492"];
+
+  function giveawayWindowState(nowMs) {
+    if (nowMs < GIVEAWAY_OPEN_MS) return "before";
+    if (nowMs >= GIVEAWAY_CLOSE_MS) return "after";
+    return "open";
+  }
+  // Today's date in Eastern Time as [year, month, day].
+  function etDateParts(nowMs) {
+    var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(nowMs));
+    var o = {};
+    parts.forEach(function (p) { o[p.type] = p.value; });
+    return [Number(o.year), Number(o.month), Number(o.day)];
+  }
+  // Strict YYYY-MM-DD parse; returns [y, m, d] or null.
+  function parseIsoDate(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || "").trim());
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    var t = new Date(Date.UTC(y, mo - 1, d));
+    if (t.getUTCFullYear() !== y || t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) return null;
+    return [y, mo, d];
+  }
+  // 21 or older on the ET date of submission. A Feb 29 birthday counts as reached on Mar 1
+  // in non-leap years (same as the server's age() check), so nobody is accepted a day early.
+  function is21PlusOnEtDate(dob, nowMs) {
+    var b = parseIsoDate(dob);
+    if (!b) return false;
+    var t = etDateParts(nowMs);
+    if (b[0] < 1900) return false;
+    if (b[0] > t[0] || (b[0] === t[0] && (b[1] > t[1] || (b[1] === t[1] && b[2] > t[2])))) return false;
+    var age = t[0] - b[0];
+    if (t[1] < b[1] || (t[1] === b[1] && t[2] < b[2])) age--;
+    return age >= 21;
+  }
   var loadedAt = Date.now();
 
   var MESSAGES = {
@@ -17,7 +61,10 @@
     select: "Please choose an option.",
     text: "Please fill this in.",
     consent: "Please check the box so we can send you launch updates.",
-    eligibility: "Please confirm that you are 21 or older and a resident of Charleston, Berkeley, or Dorchester County, SC."
+    eligibility: "Please confirm that you are 21 or older and a resident of Charleston, Berkeley, or Dorchester County, SC.",
+    dob: "Please enter your date of birth.",
+    zipArea: "Please enter a residential ZIP code in the promotion area. See the Official Rules.",
+    notAccepted: "We couldn't accept this entry. Please see the Official Rules."
   };
 
   function fieldErrorId(el) {
@@ -39,11 +86,17 @@
   function validateField(el) {
     var v = (el.type === "checkbox") ? el.checked : el.value.trim();
     if (el.required && !v) {
-      var m = el.type === "checkbox" ? (el.name === "eligibility_confirmed" ? MESSAGES.eligibility : MESSAGES.consent) : el.tagName === "SELECT" ? MESSAGES.select : (el.type === "email" ? MESSAGES.email : el.name === "zip" ? MESSAGES.zip : el.name.indexOf("name") > -1 ? MESSAGES.name : MESSAGES.text);
+      var m = el.type === "checkbox" ? (el.name === "eligibility_confirmed" ? MESSAGES.eligibility : MESSAGES.consent) : el.tagName === "SELECT" ? MESSAGES.select : (el.type === "email" ? MESSAGES.email : el.name === "zip" ? MESSAGES.zip : el.name === "dob" ? MESSAGES.dob : el.name.indexOf("name") > -1 ? MESSAGES.name : MESSAGES.text);
       setError(el, m); return false;
     }
     if (el.type === "email" && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { setError(el, MESSAGES.email); return false; }
     if (el.name === "zip" && v && !/^\d{5}$/.test(v)) { setError(el, MESSAGES.zip); return false; }
+    var isGiveaway = el.form && el.form.dataset.kind === "giveaway";
+    if (isGiveaway && el.name === "zip" && v && TRI_COUNTY_ZIPS.indexOf(v) === -1) { setError(el, MESSAGES.zipArea); return false; }
+    if (isGiveaway && el.name === "dob" && v) {
+      if (!parseIsoDate(v)) { setError(el, MESSAGES.dob); return false; }
+      if (!is21PlusOnEtDate(v, Date.now())) { setError(el, MESSAGES.notAccepted); return false; }
+    }
     setError(el, ""); return true;
   }
 
@@ -121,6 +174,10 @@
         showThanks(form, form.dataset.kind); return; // pretend success, drop silently
       }
       var kind = form.dataset.kind;
+      if (kind === "giveaway" && giveawayWindowState(Date.now()) !== "open") {
+        applyGiveawayGate();
+        return;
+      }
       var signupType = kind === "diner" ? "DINER" : kind === "giveaway" ? "DINER_GIVEAWAY" : "RESTAURANT";
       var details = {};
       var eligible = false, marketing = false, email = "";
@@ -132,6 +189,8 @@
         }
         var v = el.value.trim().slice(0, 800);
         if (el.name === "email") email = v;
+        // The date of birth goes only in p_dob, where the server checks it and discards it.
+        if (el.name === "dob") return;
         if (v !== "" || el.type !== "hidden") details[el.name] = v;
       });
       var body = {
@@ -143,6 +202,7 @@
         p_source_page: location.hostname + location.pathname,
         p_website: ""
       };
+      if (kind === "giveaway") body.p_dob = String(data.get("dob") || "").trim();
 
       button.disabled = true; var label = button.textContent; button.textContent = "Sending...";
       fetch(ENDPOINT, {
@@ -166,15 +226,38 @@
               try { if (typeof window.sohMetaLead === "function") window.sohMetaLead({ content_name: kind === "giveaway" ? "giveaway_entry" : "diner_waitlist" }); } catch (e) {}
             }
             showThanks(form, kind, false);
+          } else {
+            handleGiveawayOrGenericError(res, kind, button, label, status);
           }
-          else throw new Error("send failed");
         })
         .catch(function () {
-          button.disabled = false; button.textContent = label;
-          status.className = "form-status bad";
-          status.innerHTML = "Something went wrong, and we didn't get your details. Please try again, or email <a href=\"mailto:hello@seatofhonor.com\">hello@seatofhonor.com</a>.";
+          showFormError(button, label, status, null);
         });
     });
+  }
+
+  function handleGiveawayOrGenericError(res, kind, button, label, status) {
+    var serverMsg = res.j && typeof res.j.message === "string" ? res.j.message : "";
+    if (kind === "giveaway" && serverMsg) {
+      if (serverMsg.indexOf("giveaway_not_open") > -1 || serverMsg.indexOf("giveaway_closed") > -1) {
+        applyGiveawayGate();
+        // If this browser's clock disagrees with the server, the form may still be visible: say why.
+        var gf = document.getElementById("form-giveaway");
+        if (gf && !gf.hidden) showFormError(button, label, status, serverMsg.indexOf("giveaway_closed") > -1 ? "The giveaway is closed. Entries closed Mon, Jan 18, 2027 at 11:59 PM ET." : "The giveaway isn't open yet. Entries open Tue, Jan 5, 2027 at 9:00 AM ET.");
+        return;
+      }
+      if (serverMsg.indexOf("entry_not_accepted") > -1) { showFormError(button, label, status, MESSAGES.notAccepted); return; }
+      if (serverMsg.indexOf("zip_not_in_promotion_area") > -1) { showFormError(button, label, status, MESSAGES.zipArea); return; }
+      if (serverMsg.indexOf("dob_required") > -1) { showFormError(button, label, status, MESSAGES.dob); return; }
+    }
+    showFormError(button, label, status, null);
+  }
+
+  function showFormError(button, label, status, msg) {
+    button.disabled = false; button.textContent = label;
+    status.className = "form-status bad";
+    if (msg) status.textContent = msg;
+    else status.innerHTML = "Something went wrong, and we didn't get your details. Please try again, or email <a href=\"mailto:hello@seatofhonor.com\">hello@seatofhonor.com</a>.";
   }
 
   function showThanks(form, kind, already) {
@@ -202,5 +285,40 @@
     form.replaceWith(wrap); wrap.focus();
   }
 
+  // Show the giveaway form only during the entry window; otherwise show a clear notice.
+  var gateTimer = null;
+  function applyGiveawayGate() {
+    var form = document.getElementById("form-giveaway");
+    if (!form) return;
+    var gate = document.getElementById("giveaway-gate");
+    var state = giveawayWindowState(Date.now());
+    if (state === "open") {
+      form.hidden = false;
+      if (gate) { gate.hidden = true; gate.innerHTML = ""; }
+    } else {
+      form.hidden = true;
+      if (gate) {
+        gate.hidden = false;
+        gate.innerHTML = "";
+        var h = document.createElement("h4");
+        var p = document.createElement("p");
+        if (state === "before") {
+          h.textContent = "The giveaway opens Tue, Jan 5, 2027 at 9:00 AM ET.";
+          p.innerHTML = 'Entries open then and close Mon, Jan 18, 2027 at 11:59 PM ET. In the meantime, you can <a href="/#join">join the Seat of Honor™ diner waitlist</a>.';
+        } else {
+          h.textContent = "The giveaway is closed.";
+          p.innerHTML = 'Entries closed Mon, Jan 18, 2027 at 11:59 PM ET. Thank you for your interest. You can still <a href="/#join">join the Seat of Honor™ diner waitlist</a>.';
+        }
+        gate.appendChild(h); gate.appendChild(p);
+      }
+    }
+    // Re-check at the next boundary so a page left open updates on its own.
+    if (gateTimer) clearTimeout(gateTimer);
+    var next = state === "before" ? GIVEAWAY_OPEN_MS : state === "open" ? GIVEAWAY_CLOSE_MS : null;
+    if (next !== null) gateTimer = setTimeout(applyGiveawayGate, Math.min(Math.max(next - Date.now() + 500, 1000), 2147483647));
+  }
+  applyGiveawayGate();
+
   document.querySelectorAll("form.soh-form").forEach(wire);
+
 })();

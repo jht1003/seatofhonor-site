@@ -64,7 +64,13 @@
     <section class="form-panel" aria-labelledby="enter-title">
       <h2 id="enter-title" class="panel-title">Enter the giveaway</h2>
       <p class="panel-sub">Join the diner waitlist to enter. It takes about a minute.</p>
-      <form id="form-giveaway" class="soh-form" data-kind="giveaway" novalidate>
+      <!-- Entry window status, set by assets/js/main.js. The form stays hidden until the script
+           confirms the current time is inside Jan 5, 2027, 9:00 AM ET to Jan 18, 2027, 11:59 PM ET.
+           The server enforces the same window. -->
+      <div id="giveaway-gate" class="thanks giveaway-gate" role="status" aria-live="polite">
+        <noscript><p>Please turn on JavaScript to enter the giveaway, or email <a href="mailto:hello@seatofhonor.com">hello@seatofhonor.com</a>.</p></noscript>
+      </div>
+      <form id="form-giveaway" class="soh-form" data-kind="giveaway" novalidate hidden>
         <div class="field">
           <label for="g-name">Full name <span class="req" aria-hidden="true">*</span></label>
           <input id="g-name" name="name" type="text" autocomplete="name" required maxlength="100">
@@ -80,6 +86,11 @@
           <input id="g-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required aria-describedby="g-zip-hint">
           <p class="hint" id="g-zip-hint">5 digits, like 29464.</p>
           <p class="err" id="g-zip-err" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="g-dob">Date of birth <span class="req" aria-hidden="true">*</span></label>
+          <input id="g-dob" name="dob" type="date" autocomplete="bday" required>
+          <p class="err" id="g-dob-err" role="alert"></p>
         </div>
         <div class="field">
           <label for="g-freq">How often do you dine out at reservation restaurants? <span class="req" aria-hidden="true">*</span></label>
@@ -127,7 +138,7 @@
     </section>
 
     <div class="giveaway-rules-note">
-      <p class="rules-abbrev"><strong>NO PURCHASE NECESSARY TO ENTER OR WIN.</strong> Open to legal residents of Charleston, Berkeley, and Dorchester counties, SC, age 21+. Void elsewhere and where prohibited. Promotion runs Jan 5, 2027 (9:00 AM ET) to Jan 18, 2027 (11:59 PM ET). Limit 1 entry per person/email. 5 prizes: $50 Charleston-area restaurant gift card each (Total ARV: $250). Odds depend on total eligible verified entries. See <a href="/giveaway-rules">Official Rules</a>.</p>
+      <p class="rules-abbrev"><strong>NO PURCHASE NECESSARY TO ENTER OR WIN.</strong> Open to legal residents of Charleston, Berkeley, and Dorchester counties, SC, age 21+. Void elsewhere and where prohibited. Promotion runs Jan 5, 2027 (9:00 AM ET) to Jan 18, 2027 (11:59 PM ET). Limit 1 entry per person/email. 5 prizes: $50 Charleston-area restaurant gift card each (Total ARV: $250). Odds depend on total eligible entries. See <a href="/giveaway-rules">Official Rules</a>.</p>
       <p class="rules-links"><a href="/giveaway-rules">Official Rules</a> · <a href="/privacy.html">Privacy Policy</a></p>
       <p>You understand that you are providing your information to Seat of Honor LLC and not to Meta, Facebook, or Instagram. This promotion is in no way sponsored, endorsed, administered by, or associated with Meta, Facebook, or Instagram.</p>
       <p>No restaurant, hospitality group, or payment card issuer is a sponsor of, affiliated with, or endorsing this Promotion. All third-party names and trademarks are the property of their respective owners.</p>
