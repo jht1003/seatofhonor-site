@@ -1,7 +1,7 @@
 /* Seat of Honor™ waitlist forms. Plain JS, no dependencies. */
 (function () {
   "use strict";
-  // Storage: Supabase RPC public.submit_site_waitlist (staging project). Personal details are
+  // Storage: Supabase RPC public.submit_site_waitlist (active Seat of Honor Supabase project). Personal details are
   // sent over HTTPS and stored AES-256 encrypted; the RPC returns only { ok, already_entered }.
   // The publishable key below is public by design (it can only call the submit RPC).
   var SUPABASE_URL = "https://ahqugtwkyocjlhogdrui.supabase.co";
