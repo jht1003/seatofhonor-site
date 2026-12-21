@@ -5,7 +5,7 @@
   if (!root) return;
 
   var RESTAURANTS = [
-    { name: "The Palmetto Room", area: "South of Broad", cuisine: "Lowcountry dining", tables: "6" },
+    { name: "Marshlight Supper Room", area: "South of Broad", cuisine: "Lowcountry dining", tables: "6" },
     { name: "Battery Oyster Co.", area: "King Street", cuisine: "Oyster bar & seafood", tables: "4" },
     { name: "Shem Creek Table", area: "Mount Pleasant", cuisine: "Waterfront dining", tables: "7" }
   ];
