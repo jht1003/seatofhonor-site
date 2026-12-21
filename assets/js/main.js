@@ -1,8 +1,12 @@
 /* Seat of Honor™ waitlist forms. Plain JS, no dependencies. */
 (function () {
   "use strict";
-  // Form delivery endpoint. Submissions are emailed to the Seat of Honor mailbox.
-  var ENDPOINT = "https://flowform.to/hello@seatofhonor.com";
+  // Storage: Supabase RPC public.submit_site_waitlist (staging project). Personal details are
+  // sent over HTTPS and stored AES-256 encrypted; the RPC returns only { ok, already_entered }.
+  // The publishable key below is public by design (it can only call the submit RPC).
+  var SUPABASE_URL = "https://ahqugtwkyocjlhogdrui.supabase.co";
+  var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tzBRMDrxR-tTxKGORezRBQ_FlbAucF9";
+  var ENDPOINT = SUPABASE_URL + "/rest/v1/rpc/submit_site_waitlist";
   var MIN_FILL_MS = 2500; // a human takes longer than this; simple bot check
   var loadedAt = Date.now();
 
@@ -117,30 +121,51 @@
         showThanks(form, form.dataset.kind); return; // pretend success, drop silently
       }
       var kind = form.dataset.kind;
-      var payload = {};
+      var signupType = kind === "diner" ? "DINER" : kind === "giveaway" ? "DINER_GIVEAWAY" : "RESTAURANT";
+      var details = {};
+      var eligible = false, marketing = false, email = "";
       fields.forEach(function (el) {
-        if (el.type === "checkbox" && el.name === "eligibility_confirmed") payload[el.name] = el.checked ? "Yes, confirmed 21+ and resident of Charleston, Berkeley, or Dorchester County, SC" : "No";
-        else if (el.type === "checkbox") payload[el.name] = el.checked ? "Yes, consented to launch updates" : "No";
-        else payload[el.name] = el.value.trim().slice(0, 800);
+        if (el.type === "checkbox") {
+          if (el.name === "eligibility_confirmed") eligible = el.checked;
+          else if (el.name === "consent") marketing = el.checked;
+          return;
+        }
+        var v = el.value.trim().slice(0, 800);
+        if (el.name === "email") email = v;
+        if (v !== "" || el.type !== "hidden") details[el.name] = v;
       });
-      payload._subject = kind === "giveaway" ? "Seat of Honor giveaway: new diner waitlist entry" : "Seat of Honor waitlist: new " + kind + " sign-up";
-      payload._gotcha = "";
-      payload.signup_type = kind === "diner" ? "DINER" : kind === "giveaway" ? "DINER_GIVEAWAY" : "RESTAURANT";
-      payload.submitted_at = new Date().toISOString();
-      payload.source_page = location.hostname;
+      var body = {
+        p_signup_type: signupType,
+        p_email: email,
+        p_payload: details,
+        p_eligibility_confirmed: eligible,
+        p_marketing_consent: marketing,
+        p_source_page: location.hostname + location.pathname,
+        p_website: ""
+      };
 
       button.disabled = true; var label = button.textContent; button.textContent = "Sending...";
-      fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(payload) })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      fetch(ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify(body)
+      })
+        .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (res) {
-          if (res.ok && String(res.j.success) !== "false") {
-            // Meta Pixel "Lead" conversion: only after a real, successful delivery of a diner
+          if (res.ok && res.j && res.j.ok === true) {
+            if (res.j.already_entered === true) { showThanks(form, kind, true); return; }
+            // Meta Pixel "Lead" conversion: only after a real, successful, new sign-up of a diner
             // waitlist sign-up (homepage diner form or /giveaway). No-op if the Pixel ID is unset.
-            // Spam-filtered (honeypot / too-fast) submissions never reach this point.
+            // Spam-filtered (honeypot / too-fast) submissions and repeat entries never reach this point.
             if (kind === "diner" || kind === "giveaway") {
               try { if (typeof window.sohMetaLead === "function") window.sohMetaLead({ content_name: kind === "giveaway" ? "giveaway_entry" : "diner_waitlist" }); } catch (e) {}
             }
-            showThanks(form, kind);
+            showThanks(form, kind, false);
           }
           else throw new Error("send failed");
         })
@@ -152,15 +177,25 @@
     });
   }
 
-  function showThanks(form, kind) {
+  function showThanks(form, kind, already) {
     var wrap = document.createElement("div");
     wrap.className = "thanks"; wrap.setAttribute("role", "status"); wrap.setAttribute("tabindex", "-1");
-    var h = kind === "giveaway" ? "You're entered." : kind === "diner" ? "You're on the list." : "Thank you. We'll be in touch.";
-    var p = kind === "giveaway"
-      ? "You're on the Seat of Honor™ diner waitlist, and your giveaway entry is recorded. We'll email you as we get ready to launch in the Charleston area."
-      : kind === "diner"
-      ? "We'll email you as Seat of Honor™ gets ready to launch in the Charleston area."
-      : "A member of our team will reach out about Founding Partner spots for Charleston-area restaurants.";
+    var h, p;
+    if (already) {
+      h = kind === "giveaway" ? "You're already entered." : kind === "diner" ? "You're already on the list." : "We already have your restaurant's details.";
+      p = kind === "giveaway"
+        ? "This email address already has a giveaway entry, and the limit is one entry per person and email address. Your original entry still counts."
+        : kind === "diner"
+        ? "This email address is already on the Seat of Honor™ diner waitlist. We'll email you as we get ready to launch in the Charleston area."
+        : "This email address already signed up for the restaurant waitlist. A member of our team will reach out about Founding Partner spots.";
+    } else {
+      h = kind === "giveaway" ? "You're entered." : kind === "diner" ? "You're on the list." : "Thank you. We'll be in touch.";
+      p = kind === "giveaway"
+        ? "You're on the Seat of Honor™ diner waitlist, and your giveaway entry is recorded. We'll email you as we get ready to launch in the Charleston area."
+        : kind === "diner"
+        ? "We'll email you as Seat of Honor™ gets ready to launch in the Charleston area."
+        : "A member of our team will reach out about Founding Partner spots for Charleston-area restaurants.";
+    }
     // Root-relative so the seal also loads on directory URLs such as /giveaway/.
     wrap.innerHTML = '<img src="/assets/img/seal-flat.png" alt="" width="84" height="82"><h4></h4><p></p>';
     wrap.querySelector("h4").textContent = h; wrap.querySelector("p").textContent = p;
