@@ -29,7 +29,13 @@
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/app-preview.css">
-<script defer src="https://cloud.umami.is/script.js" data-website-id="be31a005-fb3d-4276-84e3-4036ce908606"></script>
+<script>
+window.sohUmamiBeforeSend = function (type, payload) {
+  if (navigator.webdriver) return false;
+  return payload;
+};
+</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="be31a005-fb3d-4276-84e3-4036ce908606" data-before-send="sohUmamiBeforeSend"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
